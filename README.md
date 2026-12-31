@@ -13,6 +13,7 @@ odd-sar            Non-square pixels: sample aspect ratio 8:9
 ten-bit            10-bit 4:2:0 H.264 (High 10 profile)
 interlaced         Interlaced, top field first: two moments in time woven into each frame
 mono-audio         The only audio track has a single channel
+two-audio-tracks   Two stereo AAC audio tracks, like a screen recorder
 no-audio           No audio track at all (not a silent one)
 negative-start     Audio starts at -0.5 s, video at 0
 bframe-delay       B-frame reordering delay left visible: no edit list to hide it
@@ -22,7 +23,7 @@ truncated-tail     Index at the front, last 40% of the bytes missing
 truncated-no-moov  Index at the end, and the end is missing, like a recording that was killed
 ```
 
-All 14 files plus sidecars come to about 2 MB.
+All 15 files plus sidecars come to about 2 MB.
 
 ## Install and run
 
@@ -35,7 +36,7 @@ python3 -m media_pathologies generate -o fixtures
 python3 -m media_pathologies verify fixtures
 ```
 
-The last line should end with `14/14 match their sidecars`.
+The last line should end with `15/15 match their sidecars`.
 
 To get a `media-pathologies` command, run `pip install .` in the clone. It is not on PyPI.
 

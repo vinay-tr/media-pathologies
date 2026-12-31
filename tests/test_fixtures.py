@@ -102,6 +102,15 @@ class TrapTest(Built):
         self.assertEqual(done.returncode, 0)
         self.assertIn("max_volume: -91.0 dB", done.stderr)
 
+    def test_default_mapping_drops_one_audio_track(self):
+        src = self.path("two-audio-tracks")
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / "auto-map.mp4"
+            self.assertEqual(fact(probe(src)[1], "audio.count"), 2)
+            done = ffmpeg("-i", src, "-c", "copy", output)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual(fact(probe(output)[1], "audio.count"), 1)
+
     def test_no_audio_breaks_map(self):
         self.assertNotEqual(ffmpeg("-i", self.path("no-audio"), "-map", "0:a", "-f", "null", "-").returncode, 0)
 

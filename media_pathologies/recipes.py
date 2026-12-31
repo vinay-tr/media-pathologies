@@ -153,6 +153,17 @@ _ALL = (
         (*healthy(audio__0__channels=1), eq("audio.0.channel_layout", "mono", True)),
     ),
     Recipe(
+        "two-audio-tracks", "two-audio-tracks.mp4",
+        "Two stereo AAC audio tracks, like a screen recorder",
+        "ffmpeg without -map keeps only one audio track.",
+        # Three lavfi inputs, one video plus two independent 2-second tones.
+        (*source(), "-f", "lavfi", "-i", "sine=frequency=880:sample_rate=48000:duration=2",
+         "-map", "0", "-map", "1", "-map", "2", *h264(), *AAC),
+        (*healthy(audio__count=2), eq("audio.1.codec_name", "aac"),
+         eq("audio.1.channels", 2), eq("audio.1.sample_rate", 48000),
+         approx("audio.1.start_time", 0.0)),
+    ),
+    Recipe(
         "no-audio", "no-audio.mp4",
         "No audio track at all (not a silent one)",
         "-map 0:a and [0:a] in a filtergraph make ffmpeg fail.",
