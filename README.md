@@ -111,7 +111,7 @@ It passes on `clean.mp4` and reports `1.3333333333333333 != 2.0` on `vfr.mp4`.
 - `defect` marks the facts that make the file pathological. A healthy file fails them.
 - `ffprobe_args` and `generated` record how to probe the file and how it was made, including its SHA-256.
 
-`verify` exits 0 if everything matches, 1 if something does not, and 2 on a usage error.
+`verify` exits 0 if everything matches, 1 if something does not, and 2 on a usage error. Pass `--json` to print one JSON array (`[{"file": "...", "ok": true, "problems": []}]`) instead of text.
 
 ## Why it exists
 
