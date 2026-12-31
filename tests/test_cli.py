@@ -53,6 +53,26 @@ class CliTest(unittest.TestCase):
         self.assertIn("file is missing", out)
         self.assertIn("0/3 match", out)
 
+    def test_verify_json_passing_and_failing_dir(self):
+        run("generate", "clean", "no-audio", "vfr", "-o", self.dir)
+        code, out, _ = run("verify", self.dir, "--json")
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        self.assertEqual(len(data), 3)
+        self.assertTrue(all(item["ok"] and item["problems"] == [] for item in data))
+
+        os.replace(self.dir / "no-audio.mp4", self.dir / "clean.mp4")
+        (self.dir / "vfr.mp4").unlink()
+        code, out, _ = run("verify", self.dir, "--json")
+        self.assertEqual(code, 1)
+        data = json.loads(out)
+        by_file = {item["file"]: item for item in data}
+        self.assertFalse(by_file["clean.mp4"]["ok"])
+        self.assertTrue(any("audio.count" in p for p in by_file["clean.mp4"]["problems"]))
+        self.assertFalse(by_file["vfr.mp4"]["ok"])
+        self.assertTrue(any("file is missing" in p for p in by_file["vfr.mp4"]["problems"]))
+        self.assertTrue(by_file["no-audio.mp4"]["ok"])
+
     def test_existing_files_are_kept_without_force(self):
         self.dir.mkdir(parents=True)
         (self.dir / "clean.mp4").write_text("mine")

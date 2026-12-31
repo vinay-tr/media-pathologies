@@ -1,6 +1,7 @@
 """Command line: list, show, generate, verify."""
 
 import argparse
+import json
 import shlex
 import sys
 from pathlib import Path
@@ -31,6 +32,7 @@ def _parser():
     ver = sub.add_parser("verify", help="check files against their sidecars with ffprobe")
     ver.add_argument("path", help="a media file, or a directory of them")
     ver.add_argument("--ffprobe", help="ffprobe binary (default: $FFPROBE, then PATH)")
+    ver.add_argument("--json", action="store_true", dest="as_json", help="print results as a JSON array")
     return p
 
 
@@ -70,13 +72,20 @@ def _verify(args):
         raise MediaPathologiesError(f"no such file or directory: {path}")
     find_tool("ffprobe", args.ffprobe)
     failed = 0
+    results = []
     for m in media:
         problems = verify(m, ffprobe=args.ffprobe)
         failed += bool(problems)
-        print(f"{'FAIL' if problems else 'ok  '}  {m.name}")
-        for problem in problems:
-            print(f"      {problem}")
-    print(f"{len(media) - failed}/{len(media)} match their sidecars")
+        if args.as_json:
+            results.append({"file": m.name, "ok": not problems, "problems": problems})
+        else:
+            print(f"{'FAIL' if problems else 'ok  '}  {m.name}")
+            for problem in problems:
+                print(f"      {problem}")
+    if args.as_json:
+        print(json.dumps(results))
+    else:
+        print(f"{len(media) - failed}/{len(media)} match their sidecars")
     return 1 if failed else 0
 
 
